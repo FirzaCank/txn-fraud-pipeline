@@ -1,0 +1,18 @@
+# docs
+*.pdf
+
+# secrets
+.env
+*.json.key
+*-sa.json
+credentials*.json
+
+# python
+__pycache__/
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# beam / local output
+output/
+beam-temp-*
