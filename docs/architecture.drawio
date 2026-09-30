@@ -1,0 +1,194 @@
+<mxfile host="drawio">
+  <diagram id="arch" name="Architecture v1">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="930" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="lane_src" value="1. Sources" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#BDBDBD;verticalAlign=top;fontStyle=1;fontSize=14;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="20" y="40" width="200" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_ing" value="2. Ingestion" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#BDBDBD;verticalAlign=top;fontStyle=1;fontSize=14;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="240" y="40" width="260" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_proc" value="3. Transformation" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#BDBDBD;verticalAlign=top;fontStyle=1;fontSize=14;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="520" y="40" width="330" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_sto" value="4. Storage" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#BDBDBD;verticalAlign=top;fontStyle=1;fontSize=14;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="870" y="40" width="460" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_con" value="5. Consumption" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#BDBDBD;verticalAlign=top;fontStyle=1;fontSize=14;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="1350" y="40" width="230" height="740" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s1" value="&lt;b&gt;Banking platform&lt;/b&gt;&lt;br&gt;transaction events (JSON)&lt;br&gt;continuous" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#757575;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="160" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" value="&lt;b&gt;Customer master&lt;/b&gt;&lt;br&gt;CSV, daily full snapshot" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#757575;" vertex="1" parent="1">
+          <mxGeometry x="40" y="425" width="160" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="&lt;b&gt;Fraud blacklist&lt;/b&gt;&lt;br&gt;CSV, hourly full snapshot" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#757575;" vertex="1" parent="1">
+          <mxGeometry x="40" y="590" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="i1" value="&lt;b&gt;Pub/Sub&lt;/b&gt;&lt;br&gt;topic: transactions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+          <mxGeometry x="270" y="110" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="i2" value="&lt;b&gt;Cloud Storage subscription&lt;/b&gt;&lt;br&gt;raw archive, no code" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+          <mxGeometry x="270" y="210" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="i3" value="&lt;b&gt;GCS landing&lt;/b&gt;&lt;br&gt;customer CSV" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;" vertex="1" parent="1">
+          <mxGeometry x="270" y="430" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="i4" value="&lt;b&gt;Validate, then promote&lt;/b&gt;&lt;br&gt;GCS incoming/ &amp;#8594; validator&lt;br&gt;pass: snapshots/ + CURRENT pointer&lt;br&gt;fail: rejected/ + alert" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;" vertex="1" parent="1">
+          <mxGeometry x="270" y="590" width="200" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p1" value="&lt;b&gt;Dataflow streaming job&lt;/b&gt; (Apache Beam, Python)&lt;br&gt;&lt;div style=&quot;text-align:left&quot;&gt;&lt;br&gt;1. Parse JSON (amount as Decimal)&lt;br&gt;2. Normalize account_id + blacklist flag&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;(side input in memory, refresh 60s)&lt;br&gt;3. DQ: hard rules to DLQ, soft to dq_flags&lt;br&gt;4. Normalize type/channel, flatten details&lt;br&gt;5. Tokenize account_id (HMAC)&lt;br&gt;6. Dedupe: drop exact, conflict to DLQ&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;verticalAlign=top;spacingTop=8;align=center;" vertex="1" parent="1">
+          <mxGeometry x="540" y="90" width="290" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" value="&lt;b&gt;Scheduled queries (hourly)&lt;/b&gt;&lt;br&gt;customer: guards + MERGE dim_account (SCD2)&lt;br&gt;checks: orphans, flag misses, late duplicates" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+          <mxGeometry x="540" y="420" width="290" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="st_raw" value="&lt;b&gt;GCS raw archive&lt;/b&gt;&lt;br&gt;Nearline 30d, Coldline 90d,&lt;br&gt;Archive 365d, delete at 7y" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;" vertex="1" parent="1">
+          <mxGeometry x="890" y="110" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="st_dl" value="&lt;b&gt;GCS dead-letter&lt;/b&gt;&lt;br&gt;BigQuery write failures&lt;br&gt;(raw payload, 180 days)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="110" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="bq" value="BigQuery (asia-southeast2)" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;verticalAlign=top;fontStyle=1;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="885" y="200" width="430" height="570" as="geometry" />
+        </mxCell>
+        <mxCell id="t_fact" value="&lt;b&gt;fact_transactions&lt;/b&gt;&lt;br&gt;partition: DATE(event_ts)&lt;br&gt;cluster: account_id, type, channel" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="900" y="240" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="t_dlq" value="&lt;b&gt;txn_dlq&lt;/b&gt;&lt;br&gt;raw payload, error codes, flag&lt;br&gt;(restricted)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="900" y="320" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="t_dacc" value="&lt;b&gt;dim_account&lt;/b&gt; (SCD2)&lt;br&gt;valid_from, valid_to" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="900" y="430" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bls" value="&lt;b&gt;blacklist_snapshots&lt;/b&gt;&lt;br&gt;append only, snapshot_ts" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="900" y="600" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="t_dbl" value="&lt;b&gt;v_blacklist_current&lt;/b&gt;&lt;br&gt;latest snapshot" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;fontSize=11;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="900" y="680" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="v_enr" value="&lt;b&gt;v_transactions_enriched&lt;/b&gt;&lt;br&gt;SCD2 join + blacklisted now&lt;br&gt;no window over fact (prunes)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;fontSize=11;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="1115" y="430" width="185" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="v_auth" value="&lt;b&gt;Authorized views&lt;/b&gt;&lt;br&gt;&lt;br&gt;risk_*: clear account_id,&lt;br&gt;blacklist reason&lt;br&gt;&lt;br&gt;bi_*: account_token only,&lt;br&gt;clear columns nullified&lt;br&gt;by policy tag" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;fontSize=11;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="1115" y="560" width="185" height="160" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_alert" value="&lt;b&gt;Alert topic&lt;/b&gt;&lt;br&gt;flagged tx, in seconds&lt;br&gt;(fraud ops)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;" vertex="1" parent="1">
+          <mxGeometry x="1370" y="165" width="190" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c_risk" value="&lt;b&gt;Risk analysts&lt;/b&gt;&lt;br&gt;BigQuery, Looker Studio" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;" vertex="1" parent="1">
+          <mxGeometry x="1370" y="560" width="190" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c_bi" value="&lt;b&gt;BI users&lt;/b&gt;&lt;br&gt;dashboards" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;" vertex="1" parent="1">
+          <mxGeometry x="1370" y="660" width="190" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gov" value="&lt;b&gt;Governance and operations (all layers):&lt;/b&gt; Dataplex catalog + policy tags | HMAC tokenization (key in Secret Manager) | IAM least privilege | CMEK (Cloud KMS) | VPC Service Controls | Cloud Audit Logs | Cloud Monitoring alerts: Pub/Sub backlog age, DLQ rate, blacklist snapshot age | all resources in Jakarta region" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;" vertex="1" parent="1">
+          <mxGeometry x="20" y="800" width="1560" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="Dashed box = view. Dashed arrow = side input read." style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#616161;" vertex="1" parent="1">
+          <mxGeometry x="20" y="870" width="600" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" value="publish" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=10;" edge="1" parent="1" source="s1" target="i1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="subscription" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.167;labelBackgroundColor=#F5F5F5;" edge="1" parent="1" source="i1" target="p1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="i1" target="i2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="raw files" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=10;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="i2" target="st_raw">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="488" y="240" />
+              <mxPoint x="488" y="78" />
+              <mxPoint x="990" y="78" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="Storage Write API" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=10;exitX=1;exitY=0.59;entryX=0;entryY=0.5;" edge="1" parent="1" source="p1" target="t_fact">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="hard DQ fail" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=10;exitX=1;exitY=0.86;entryX=0;entryY=0.5;" edge="1" parent="1" source="p1" target="t_dlq">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.35;entryX=0;entryY=0.5;" edge="1" parent="1" source="p1" target="c_alert">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="s2" target="i3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="i3" target="p2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="p2" target="t_dacc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.32;" edge="1" parent="1" source="s3" target="i4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="read CURRENT&lt;br&gt;every 60s" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;fontSize=10;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.27;entryX=0;entryY=0.87;" edge="1" parent="1" source="i4" target="p1">
+          <mxGeometry x="-0.45" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="505" y="620" />
+              <mxPoint x="505" y="351" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="append promoted" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=10;exitX=1;exitY=0.82;entryX=0;entryY=0.5;" edge="1" parent="1" source="i4" target="t_bls">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="870" y="680" />
+              <mxPoint x="870" y="627" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="t_bls" target="t_dbl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="t_fact" target="v_enr">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.39;" edge="1" parent="1" source="t_dacc" target="v_enr">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.79;" edge="1" parent="1" source="t_dbl" target="v_enr">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1108" y="707" />
+              <mxPoint x="1108" y="485" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="v_enr" target="v_auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.19;entryX=0;entryY=0.5;" edge="1" parent="1" source="v_auth" target="c_risk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.81;entryX=0;entryY=0.5;" edge="1" parent="1" source="v_auth" target="c_bi">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e21" value="write failures" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=10;exitX=1;exitY=0.033;entryX=0.5;entryY=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p1" target="st_dl">
+          <mxGeometry x="0.6" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1210" y="100" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
