@@ -1,4 +1,4 @@
--- Tables for the transaction model (DECISIONS D15, D18). Safe to rerun.
+-- Tables for the transaction model. Safe to rerun.
 
 CREATE SCHEMA IF NOT EXISTS `${project}.${curated}` OPTIONS (location = '${location}');
 CREATE SCHEMA IF NOT EXISTS `${project}.${reporting}` OPTIONS (location = '${location}');
@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS `${project}.${curated}.dim_account` (
 )
 CLUSTER BY account_id;
 
--- raw customer files as they arrive, all text, plus the token the loader adds (D17)
+-- raw customer files as they arrive, all text, plus the token the loader adds
 CREATE TABLE IF NOT EXISTS `${project}.${curated}.customer_snapshot_source` (
   dt DATE NOT NULL,
   account_id STRING,

@@ -23,7 +23,7 @@ PDF_BLACKLIST = [
 BRANCHES = ["Jakarta", "Surabaya", "Bandung", "Medan", "Makassar"]
 TIERS = ["Gold", "Silver", "Bronze"]
 
-# case -> expected result of the load guard (D11) or the blacklist validator (D5)
+# case -> expected result of the load guard or the blacklist validator
 CUSTOMER_CASES = {
     "empty": "FAILED",
     "cut_half": "FAILED",

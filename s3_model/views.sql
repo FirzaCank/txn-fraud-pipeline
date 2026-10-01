@@ -1,4 +1,4 @@
--- Reporting views (DECISIONS D3, D4, D7). No window function over the fact, so partition filters prune.
+-- Reporting views. No window function over the fact, so partition filters prune.
 
 CREATE OR REPLACE VIEW `${project}.${reporting}.v_blacklist_current` AS
 SELECT account_id, blacklist_reason, snapshot_ts
@@ -18,7 +18,7 @@ LEFT JOIN `${project}.${curated}.dim_account` AS d
 LEFT JOIN `${project}.${reporting}.v_blacklist_current` AS b
   ON b.account_id = f.account_id;
 
--- BI (D16, D17): joins on the token, so it reads no restricted column. Policy tags apply inside views too.
+-- BI: joins on the token, so it reads no restricted column. Policy tags apply inside views too.
 CREATE OR REPLACE VIEW `${project}.${reporting}.bi_transactions` AS
 SELECT
   f.transaction_id,

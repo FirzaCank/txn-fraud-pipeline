@@ -1,4 +1,4 @@
--- Customer SCD2 load, one snapshot date per run. Runs hourly, safe to rerun (DECISIONS D3, D11).
+-- Customer SCD2 load, one snapshot date per run. Runs hourly, safe to rerun.
 DECLARE override_dt DATE DEFAULT ${override_dt};
 DECLARE open_end TIMESTAMP DEFAULT TIMESTAMP '9999-12-31 00:00:00+00';
 DECLARE last_dt DATE DEFAULT (

@@ -1,4 +1,4 @@
-"""Spike: which local runner can run the streaming patterns this design needs. Results are in DECISIONS D2."""
+"""Spike: which local runner can run the streaming patterns this design needs."""
 
 import argparse
 import logging

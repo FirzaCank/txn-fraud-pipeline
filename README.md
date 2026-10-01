@@ -2,7 +2,7 @@
 
 A streaming pipeline on GCP. Transactions come in through Pub/Sub, a Dataflow job checks each one against a fraud blacklist and cleans it, and the result lands in BigQuery for the risk and BI teams. Customer data is loaded once a day and joined at query time.
 
-The reasoning behind each choice (and what I rejected) is in [DECISIONS.md](DECISIONS.md). The full diagram is in [docs/architecture.drawio](docs/architecture.drawio).
+The full diagram is in [docs/architecture.drawio](docs/architecture.drawio).
 
 ```
 transactions (JSON) -> Pub/Sub -> Dataflow -> BigQuery: fact_transactions, txn_dlq

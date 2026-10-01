@@ -1,4 +1,4 @@
--- Model tests. Each ASSERT stops the script with its message (DECISIONS D3, D11).
+-- Model tests. Each ASSERT stops the script with its message.
 
 ASSERT (
   SELECT COUNT(*) FROM `${project}.${reporting}.v_transactions_enriched`

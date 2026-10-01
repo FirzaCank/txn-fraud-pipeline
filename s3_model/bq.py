@@ -52,7 +52,7 @@ def read_csv(path):
 
 
 def load_customer_folder(client, project, prefix, folder, token_key):
-    """Load every customer/dt=YYYY-MM-DD/accounts.csv not loaded yet. Adds the same token as the pipeline (D17)."""
+    """Load every customer/dt=YYYY-MM-DD/accounts.csv not loaded yet. Adds the same token as the pipeline."""
     source = table(project, prefix, "customer_snapshot_source")
     loaded = {row.dt.isoformat() for row in run_sql(client, f"SELECT DISTINCT dt FROM `{source}`")}
     count = 0

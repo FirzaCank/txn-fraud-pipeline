@@ -71,7 +71,7 @@ gcloud secrets describe "$SECRET" --project "$PROJECT" >/dev/null 2>&1 || {
 gcloud secrets add-iam-policy-binding "$SECRET" --project "$PROJECT" --member "serviceAccount:$SA" \
   --role roles/secretmanager.secretAccessor >/dev/null
 
-# BI stand-in principal. You impersonate it to prove what BI sees (D17).
+# BI stand-in principal. You impersonate it to prove what BI sees.
 gcloud iam service-accounts describe "$BI_SA" --project "$PROJECT" >/dev/null 2>&1 ||
   gcloud iam service-accounts create "$BI_SA_NAME" --project "$PROJECT" --display-name "txn demo BI reader"
 gcloud projects add-iam-policy-binding "$PROJECT" --member "serviceAccount:$BI_SA" --role roles/bigquery.jobUser \

@@ -1,4 +1,4 @@
-"""Blacklist refresh (D5). Prism does not run in real time, so these tests check the window mapping and the fallback.
+"""Blacklist refresh. Prism does not run in real time, so these tests check the window mapping and the fallback.
 The refresh timing itself is proven on Dataflow."""
 
 import json

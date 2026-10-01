@@ -1,5 +1,5 @@
 -- Total amount transferred per branch for Gold customers over the last 7 days,
--- with the count of those transfers from a blacklisted account (DECISIONS D10).
+-- with the count of those transfers from a blacklisted account.
 SELECT
   branch_location,
   SUM(amount) AS total_transferred,

@@ -1,4 +1,4 @@
-"""Pure transaction logic (no Beam), so every rule is unit tested without a runner. Rules: DECISIONS D6 to D9, D17."""
+"""Pure transaction logic (no Beam), so every rule is unit tested without a runner."""
 
 import hashlib
 import hmac
@@ -44,7 +44,7 @@ def is_number(value):
 
 
 def check_hard_rules(record, now):
-    """Return (clean fields, error codes). Any error sends the record to the DLQ (D7)."""
+    """Return (clean fields, error codes). Any error sends the record to the DLQ."""
     errors = []
     tx_id = record.get("transaction_id")
     if not isinstance(tx_id, str) or not tx_id.strip():
@@ -87,7 +87,7 @@ def normalize_label(value):
 
 
 def map_value(raw, known, synonyms, flag_prefix):
-    """Return (canonical, soft flags). Unknown or missing values become 'unknown' (D9)."""
+    """Return (canonical, soft flags). Unknown or missing values become 'unknown'."""
     label = normalize_label(raw)
     if label is None:
         return "unknown", [f"{flag_prefix}_MISSING"]
@@ -106,7 +106,7 @@ def map_transaction_type(raw):
 
 
 def flatten_details(details):
-    """Return (typed columns, soft flags, unknown keys). A bad optional field becomes None, the tx is kept (D6)."""
+    """Return (typed columns, soft flags, unknown keys). A bad optional field becomes None, the tx is kept."""
     typed = {key: None for key in (*TEXT_DETAILS, "risk_score")}
     if details is None:
         return typed, [], []
@@ -141,13 +141,13 @@ def canonical_numbers(value):
 
 
 def payload_hash(record):
-    """SHA-256 of canonical JSON: keys sorted, no spaces, normalized numbers (D8)."""
+    """SHA-256 of canonical JSON: keys sorted, no spaces, normalized numbers."""
     text = json.dumps(canonical_numbers(record), sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def account_token(account_id, key):
-    """Keyed HMAC-SHA256 token for BI. Cannot be reversed without the key (D17)."""
+    """Keyed HMAC-SHA256 token for BI. Cannot be reversed without the key."""
     return hmac.new(key, account_id.encode("utf-8"), hashlib.sha256).hexdigest()
 
 

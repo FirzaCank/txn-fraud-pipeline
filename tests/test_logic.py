@@ -157,7 +157,7 @@ def test_lookup_blacklist():
 
 
 def outcome(line):
-    """Apply the D7 rules to one raw line, like the pipeline will (dedupe excluded)."""
+    """Apply the hard rules to one raw line, like the pipeline will (dedupe excluded)."""
     record, errors = parse_message(line.encode())
     if errors:
         return "dlq"

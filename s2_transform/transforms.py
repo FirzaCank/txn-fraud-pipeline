@@ -55,7 +55,7 @@ def load_token_key(ref):
 
 
 class ProcessTransaction(beam.DoFn):
-    """Parse, flag, check rules, build the fact row. Order follows D7: the flag comes before the rules."""
+    """Parse, flag, check rules, build the fact row. The flag is set before the rules run."""
 
     def __init__(self, token_key=None, token_key_ref=None, clock=utc_now):
         # production passes only the ref, so the key is never stored in the job graph
@@ -117,7 +117,7 @@ class ProcessTransaction(beam.DoFn):
 
 
 class Dedupe(beam.DoFn):
-    """Keyed by transaction_id. Same hash = drop, different hash = DLQ conflict (D8)."""
+    """Keyed by transaction_id. Same hash = drop, different hash = DLQ conflict."""
 
     FIRST_HASH = ReadModifyWriteStateSpec("first_hash", StrUtf8Coder())
     EXPIRY = TimerSpec("expiry", beam.TimeDomain.WATERMARK)
@@ -177,7 +177,7 @@ class StampProcessingTime(beam.DoFn):
     """Move each record to processing time. Later is allowed in Beam, earlier is not.
 
     Every record then lands in a current window, which always has a snapshot. A backlog at startup would otherwise
-    land in windows from before the first refresh and wait forever. It also matches D4: known at processing time.
+    land in windows from before the first refresh and wait forever. The flag then means "known at processing time".
     """
 
     def process(self, element):
@@ -185,7 +185,7 @@ class StampProcessingTime(beam.DoFn):
 
 
 def load_or_last_good(_, base):
-    """Each refresh window needs exactly one snapshot. A failed read reuses the last good one (D5)."""
+    """Each refresh window needs exactly one snapshot. A failed read reuses the last good one."""
     snapshot = load_blacklist(base)
     if snapshot is not None:
         _LAST_GOOD[base] = snapshot

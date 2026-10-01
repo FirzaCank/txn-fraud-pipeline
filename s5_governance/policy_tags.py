@@ -1,4 +1,4 @@
-"""Column-level security (D17): one policy tag on restricted columns. Risk reads clear values, everyone else is denied.
+"""Column-level security: one policy tag on restricted columns. Risk reads clear values, everyone else is denied.
 
 No masking (nullify) rule: BigQuery refuses masking on clustering columns, and account_id is the first cluster column.
 BI gets the token instead (bi_transactions).
