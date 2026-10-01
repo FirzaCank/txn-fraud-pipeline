@@ -14,7 +14,7 @@ blacklist CSV (hourly) -> validate, then promote -> read by Dataflow every 60 s
 customer CSV (daily)   -> loader + SCD2 script   -> dim_account
 ```
 
-What the Dataflow job does to each message: parse it, normalize `account_id`, set the blacklist flag, run the data quality rules (bad records go to `txn_dlq` with an error code), map channel and type values to one set of names, replace `account_id` with a keyed token for BI, and drop duplicates.
+What the Dataflow job does to each message: parse it, normalize `account_id`, set the blacklist flag, run the data quality rules (bad records go to `txn_dlq` with an error code), map channel and type values to one set of names, add a keyed token of `account_id` that BI uses instead of the real ID, and drop duplicates.
 
 ## Repo layout
 
