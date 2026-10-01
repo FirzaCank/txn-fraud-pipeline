@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest==9.1.1
+ruff==0.16.9
+setuptools==84.0.0

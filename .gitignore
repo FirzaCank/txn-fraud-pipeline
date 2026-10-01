@@ -16,3 +16,9 @@ __pycache__/
 # beam / local output
 output/
 beam-temp-*
+
+# generated test data (rebuild with tools/generate_data.py)
+data/generated/
+build/
+dist/
+.env.*

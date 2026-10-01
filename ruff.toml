@@ -1,0 +1,9 @@
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[lint.flake8-bugbear]
+# Beam state and timer params must be declared as default arguments
+extend-immutable-calls = ["apache_beam.DoFn.StateParam", "apache_beam.DoFn.TimerParam"]
