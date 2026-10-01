@@ -1,0 +1,3 @@
+{"transaction_id": "tx12345", "account_id": "ACCT_1001", "transaction_type": "transfer", "channel": "mobile_app", "amount": 550.75, "timestamp": "2024-03-15T14:30:00Z", "details": {"recipient_bank": "Bank Mandiri", "risk_score": 0.15}}
+{"transaction_id": "tx67890", "account_id": "ACCT_2002", "transaction_type": "card_payment", "channel": "in_person", "amount": 12.99, "timestamp": "2024-03-15T14:35:10Z", "details": {"merchant_id": "merc_456"}}
+{"transaction_id": "txabcde", "account_id": "ACCT_1001", "transaction_type": "deposit", "channel": "atm", "amount": 1200.00, "timestamp": "2024-03-15T14:40:45Z", "details": {"machine_id": "atm_10"}}

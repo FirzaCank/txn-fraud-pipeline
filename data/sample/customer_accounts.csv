@@ -1,0 +1,4 @@
+account_id,creation_date,branch_location,customer_tier,credit_score
+ACCT_1001,2021-05-20,Jakarta,Gold,750
+ACCT_2002,2023-11-10,Surabaya,Silver,680
+ACCT_3003,2020-01-01,Bandung,Bronze,590
