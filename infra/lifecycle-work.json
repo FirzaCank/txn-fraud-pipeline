@@ -1,0 +1,7 @@
+{
+  "rule": [
+    {"action": {"type": "Delete"}, "condition": {"age": 30, "matchesPrefix": ["blacklist/incoming/", "blacklist/processed/", "customer/", "tmp/", "staging/"]}},
+    {"action": {"type": "Delete"}, "condition": {"age": 180, "matchesPrefix": ["dead-letter/", "blacklist/rejected/"]}},
+    {"action": {"type": "Delete"}, "condition": {"age": 2557, "matchesPrefix": ["blacklist/snapshots/", "blacklist/log/"]}}
+  ]
+}
